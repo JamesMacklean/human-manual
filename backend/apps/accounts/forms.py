@@ -3,18 +3,31 @@ from django.contrib.auth.forms import UserChangeForm, UserCreationForm, Username
 from .models import CustomUser
 
 
+class OptionalUsernameField(UsernameField):
+    def to_python(self, value):
+        if value in self.empty_values:
+            return None
+        return super().to_python(value)
+
+
 class CustomUserCreationForm(UserCreationForm):
     class Meta:
         model = CustomUser
-        fields = ['email', 'password1', 'password2']
-        field_classes = {}
+        fields = ['email', 'username']
+        field_classes = {'username': OptionalUsernameField}
+
+    def clean_username(self):
+        username = self.cleaned_data.get('username')
+        if username == '':
+            return None
+        return username
 
 
 class CustomUserChangeForm(UserChangeForm):
     class Meta:
         model = CustomUser
         fields = '__all__'
-        field_classes = {'username': UsernameField}
+        field_classes = {'username': OptionalUsernameField}
 
     def clean_username(self):
         username = self.cleaned_data.get('username')
