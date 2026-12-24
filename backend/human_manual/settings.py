@@ -107,10 +107,18 @@ WSGI_APPLICATION = 'human_manual.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+POSTGRES_PASSWORD = os.getenv('POSTGRES_PASSWORD')
+if not POSTGRES_PASSWORD:
+    raise ImproperlyConfigured('POSTGRES_PASSWORD is required')
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('POSTGRES_DB', 'human_manual'),
+        'USER': os.getenv('POSTGRES_USER', 'human_manual'),
+        'PASSWORD': POSTGRES_PASSWORD,
+        'HOST': os.getenv('POSTGRES_HOST', 'localhost'),
+        'PORT': os.getenv('POSTGRES_PORT', '5432'),
     }
 }
 
