@@ -44,18 +44,19 @@ export default function Register() {
 
         if(isLoading) return;
 
-        setSuccessMessage('')
-        setErrorMessage('')
         setIsLoading(true)
 
         try {
-            await axios.post('http://localhost:8000/api/register/', {
+            const response = await axios.post('http://localhost:8000/api/register/', {
                 email: formData.email,
                 password: formData.password,
                 confirm_password: formData.confirmPassword,
             })
             setSuccessMessage('Registration successful')
+            console.log(response.data)
+            setErrorMessage('')
         } catch (error) {
+            setSuccessMessage('')
             if (error.response && error.response.data) {
                 setErrorMessage(getErrorMessage(error.response.data))
             } else {

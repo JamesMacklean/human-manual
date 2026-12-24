@@ -11,4 +11,5 @@ urlpatterns = [
     path('register/', UserRegistrationAPIView.as_view(), name='user_register'),
     path('login/', UserLoginAPIView.as_view(), name='user_login'),
     path('logout/', UserLogoutAPIView.as_view(), name='user_logout'),
+    path('user/', UserProfileAPIView.as_view(), name='user_profile'),
 ]
