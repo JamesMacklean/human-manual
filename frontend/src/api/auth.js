@@ -20,8 +20,10 @@ export async function login(email, password) {
   return response.data
 }
 
-export async function register({ email, password, confirmPassword }) {
+export async function register({ firstName, lastName, email, password, confirmPassword }) {
   const response = await apiClient.post('/auth/register/', {
+    first_name: firstName,
+    last_name: lastName,
     email,
     password,
     confirm_password: confirmPassword,
@@ -46,5 +48,10 @@ export async function logout() {
 
 export async function getCurrentUser() {
   const response = await apiClient.get('/auth/user/', { headers: authHeaders() })
+  return response.data
+}
+
+export async function updateCurrentUser(account) {
+  const response = await apiClient.patch('/auth/user/', account, { headers: authHeaders() })
   return response.data
 }

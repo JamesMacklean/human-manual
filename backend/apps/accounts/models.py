@@ -57,4 +57,19 @@ class CustomUser(AbstractUser):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.email
+        return self.username or self.first_name or 'User'
+
+
+class Profile(models.Model):
+    objects = models.Manager()
+    user = models.OneToOneField(
+        CustomUser,
+        on_delete=models.CASCADE,
+        related_name='profile',
+    )
+    bio = models.CharField(max_length=500, blank=True, default='')
+    birthday = models.DateField(blank=True, null=True)
+    country = models.CharField(max_length=2, blank=True, default='')
+
+    def __str__(self):
+        return f'Profile for {self.user}'

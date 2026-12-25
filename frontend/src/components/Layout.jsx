@@ -22,8 +22,9 @@ export default function Layout() {
   }
 
   return (
-    <div>
-      <nav>
+    <div className='app-shell'>
+      <nav className='site-nav'>
+        <Link className='brand' to='/'>Human Manual</Link>
         <ul>
           <li>
             <Link to='/'>Home</Link>

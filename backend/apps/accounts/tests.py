@@ -6,14 +6,18 @@ User = get_user_model()
 
 REGISTER_PAYLOAD = {
     'email': 'newuser@example.com',
+    'first_name': 'James',
+    'last_name': 'Macklean',
     'password': 'Test1234',
     'confirm_password': 'Test1234',
 }
 
 
 class AccountsAPITests(APITestCase):
-    def create_user(self, email='user@example.com', password='Test1234'):
-        return User.objects.create_user(email=email, password=password)
+    def create_user(self, email='user@example.com', password='Test1234', **extra_fields):
+        extra_fields.setdefault('first_name', 'Test')
+        extra_fields.setdefault('last_name', 'User')
+        return User.objects.create_user(email=email, password=password, **extra_fields)
 
     def login(self, email='user@example.com', password='Test1234'):
         return self.client.post(
@@ -27,6 +31,8 @@ class AccountsAPITests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data['email'], REGISTER_PAYLOAD['email'])
+        self.assertEqual(response.data['first_name'], REGISTER_PAYLOAD['first_name'])
+        self.assertEqual(response.data['last_name'], REGISTER_PAYLOAD['last_name'])
         self.assertIn('access', response.data['tokens'])
         self.assertIn('refresh', response.data['tokens'])
         self.assertTrue(User.objects.filter(email=REGISTER_PAYLOAD['email']).exists())
@@ -55,6 +61,12 @@ class AccountsAPITests(APITestCase):
         )
         self.assertEqual(authorized.status_code, status.HTTP_200_OK)
         self.assertEqual(authorized.data['email'], 'user@example.com')
+        self.assertEqual(authorized.data['username'], '')
+        self.assertEqual(authorized.data['first_name'], 'Test')
+        self.assertEqual(authorized.data['last_name'], 'User')
+        self.assertEqual(authorized.data['bio'], '')
+        self.assertIsNone(authorized.data['birthday'])
+        self.assertEqual(authorized.data['country'], '')
 
     def test_logout_requires_bearer_token(self):
         self.create_user()
@@ -83,3 +95,134 @@ class AccountsAPITests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_205_RESET_CONTENT)
+
+    def authenticate(self, email='user@example.com', password='Test1234'):
+        login_response = self.login(email=email, password=password)
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f'Bearer {login_response.data["tokens"]["access"]}'
+        )
+        return login_response
+
+    def test_register_creates_profile(self):
+        self.client.post('/api/auth/register/', REGISTER_PAYLOAD, format='json')
+        user = User.objects.get(email=REGISTER_PAYLOAD['email'])
+        self.assertTrue(hasattr(user, 'profile'))
+
+    def test_update_account_fields(self):
+        self.create_user()
+        self.authenticate()
+
+        response = self.client.patch(
+            '/api/auth/user/',
+            {
+                'username': 'james_1',
+                'first_name': 'James',
+                'last_name': 'Macklean',
+                'bio': 'Working on becoming more intentional.',
+                'birthday': '1994-05-12',
+                'country': 'ph',
+            },
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['username'], 'james_1')
+        self.assertEqual(response.data['first_name'], 'James')
+        self.assertEqual(response.data['last_name'], 'Macklean')
+        self.assertEqual(response.data['bio'], 'Working on becoming more intentional.')
+        self.assertEqual(response.data['birthday'], '1994-05-12')
+        self.assertEqual(response.data['country'], 'PH')
+
+        user = User.objects.get(email='user@example.com')
+        self.assertEqual(user.username, 'james_1')
+        self.assertEqual(user.profile.country, 'PH')
+
+    def test_username_must_be_unique(self):
+        self.create_user(email='taken@example.com')
+        taken = User.objects.get(email='taken@example.com')
+        taken.username = 'taken_name'
+        taken.save()
+        self.create_user()
+        self.authenticate()
+
+        response = self.client.patch(
+            '/api/auth/user/',
+            {'username': 'taken_name'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_rejects_future_birthday(self):
+        self.create_user()
+        self.authenticate()
+
+        response = self.client.patch(
+            '/api/auth/user/',
+            {'birthday': '2999-01-01'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_rejects_invalid_country(self):
+        self.create_user()
+        self.authenticate()
+
+        response = self.client.patch(
+            '/api/auth/user/',
+            {'country': 'XX'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_account_update_requires_authentication(self):
+        response = self.client.patch(
+            '/api/auth/user/',
+            {'bio': 'Nope'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_user_cannot_update_another_account_through_current_user_endpoint(self):
+        owner = self.create_user(email='owner@example.com')
+        self.create_user(email='other@example.com')
+        self.authenticate(email='other@example.com')
+
+        response = self.client.patch(
+            '/api/auth/user/',
+            {'bio': 'Changed by someone else'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        owner.refresh_from_db()
+        self.assertEqual(owner.profile.bio, '')
+        other = User.objects.get(email='other@example.com')
+        self.assertEqual(other.profile.bio, 'Changed by someone else')
+
+    def test_register_requires_first_and_last_name(self):
+        payload = {
+            'email': 'nameless@example.com',
+            'password': 'Test1234',
+            'confirm_password': 'Test1234',
+        }
+
+        response = self.client.post('/api/auth/register/', payload, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(User.objects.filter(email='nameless@example.com').exists())
+
+    def test_account_rejects_blank_first_name(self):
+        self.create_user()
+        self.authenticate()
+
+        response = self.client.patch(
+            '/api/auth/user/',
+            {'first_name': '   '},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)

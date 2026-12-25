@@ -41,6 +41,8 @@ ALLOWED_HOSTS = [
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 # Application definition
 
 INSTALLED_APPS = [

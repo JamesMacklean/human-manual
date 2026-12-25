@@ -44,20 +44,17 @@ export default function Login() {
   }
 
   return (
-    <div>
-      <h2>Login</h2><br />
-      <form onSubmit={handleSubmit}>
-        <label htmlFor='email'>Email</label><br />
-        <input type='email' name='email' value={formData.email} onChange={handleChange} />
-        <br /><br />
-        <label htmlFor='password'>Password</label><br />
-        <input type='password' name='password' value={formData.password} onChange={handleChange} />
-        <br /><br />
-        {successMessage && <div style={{color: 'green'}} className='success-message'>{successMessage}</div>}
-        {errorMessage && <div style={{color: 'red'}} className='error-message'>{errorMessage}</div>}
-        <br /><br />
-        <button type='submit'>Login</button><br />
+    <main className='page'>
+      <h1>Login</h1>
+      <form className='stack-form' onSubmit={handleSubmit}>
+        <label htmlFor='email'>Email</label>
+        <input id='email' type='email' name='email' value={formData.email} onChange={handleChange} autoComplete='email' />
+        <label htmlFor='password'>Password</label>
+        <input id='password' type='password' name='password' value={formData.password} onChange={handleChange} autoComplete='current-password' />
+        {successMessage && <div className='success-message'>{successMessage}</div>}
+        {errorMessage && <div className='error-message'>{errorMessage}</div>}
+        <button type='submit' disabled={isLoading}>{isLoading ? 'Logging in...' : 'Login'}</button>
       </form>
-    </div>
+    </main>
   )
 }

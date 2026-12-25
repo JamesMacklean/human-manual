@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
 from .forms import CustomUserChangeForm, CustomUserCreationForm
-from .models import CustomUser
+from .models import CustomUser, Profile
 
 
 @admin.register(CustomUser)
@@ -19,7 +19,7 @@ class CustomUserAdmin(UserAdmin):
             None,
             {
                 'classes': ('wide',),
-                'fields': ('email', 'username', 'password1', 'password2'),
+                'fields': ('email', 'first_name', 'last_name', 'username', 'password1', 'password2'),
             },
         ),
     )
@@ -40,3 +40,9 @@ class CustomUserAdmin(UserAdmin):
         ),
         ('Important dates', {'fields': ('last_login', 'date_joined')}),
     )
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ('user', 'country', 'birthday')
+    search_fields = ('user__email', 'user__username', 'bio', 'country')

@@ -1,11 +1,15 @@
-from django.shortcuts import render
-from rest_framework.generics import GenericAPIView, RetrieveAPIView
-from rest_framework.permissions import AllowAny
+from rest_framework.generics import GenericAPIView, RetrieveUpdateAPIView
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
-from .serializers import *
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+
+from .serializers import (
+    AccountSerializer,
+    CustomUserSerializer,
+    UserLoginSerializer,
+    UserRegisterSerializer,
+)
 
 class UserRegistrationAPIView(GenericAPIView):
     serializer_class = UserRegisterSerializer
@@ -52,9 +56,10 @@ class UserLogoutAPIView(GenericAPIView):
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-class UserProfileAPIView(RetrieveAPIView):
+class UserProfileAPIView(RetrieveUpdateAPIView):
     permission_classes = (IsAuthenticated,)
-    serializer_class = CustomUserSerializer
+    serializer_class = AccountSerializer
+    http_method_names = ['get', 'patch', 'head', 'options']
 
     def get_object(self):
         return self.request.user

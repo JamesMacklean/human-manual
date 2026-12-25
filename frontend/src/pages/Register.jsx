@@ -7,6 +7,8 @@ export default function Register() {
   const [errorMessage, setErrorMessage] = useState('')
 
   const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
     email: '',
     password: '',
     confirmPassword: '',
@@ -28,6 +30,8 @@ export default function Register() {
 
     try {
       await register({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
         email: formData.email,
         password: formData.password,
         confirmPassword: formData.confirmPassword,
@@ -47,23 +51,23 @@ export default function Register() {
   }
 
   return (
-    <div>
-      <h2>Register</h2><br />
-      <form onSubmit={handleSubmit}>
-        <label htmlFor='email'>Email</label><br />
-        <input type='email' name='email' value={formData.email} onChange={handleChange} />
-        <br /><br />
-        <label htmlFor='password'>Password</label><br />
-        <input type='password' name='password' value={formData.password} onChange={handleChange} />
-        <br /><br />
-        <label htmlFor='confirmPassword'>Confirm Password</label><br />
-        <input type='password' name='confirmPassword' value={formData.confirmPassword} onChange={handleChange} />
-        <br /><br />
-        {successMessage && <div style={{color: 'green'}} className='success-message'>{successMessage}</div>}
-        {errorMessage && <div style={{color: 'red'}} className='error-message'>{errorMessage}</div>}
-        <br /><br />
-        <button type='submit' disabled={isLoading}>Register</button><br />
+    <main className='page'>
+      <h1>Register</h1>
+      <form className='stack-form' onSubmit={handleSubmit}>
+        <label htmlFor='firstName'>First Name</label>
+        <input id='firstName' name='firstName' value={formData.firstName} onChange={handleChange} autoComplete='given-name' required />
+        <label htmlFor='lastName'>Last Name</label>
+        <input id='lastName' name='lastName' value={formData.lastName} onChange={handleChange} autoComplete='family-name' required />
+        <label htmlFor='email'>Email</label>
+        <input id='email' type='email' name='email' value={formData.email} onChange={handleChange} autoComplete='email' required />
+        <label htmlFor='password'>Password</label>
+        <input id='password' type='password' name='password' value={formData.password} onChange={handleChange} autoComplete='new-password' />
+        <label htmlFor='confirmPassword'>Confirm Password</label>
+        <input id='confirmPassword' type='password' name='confirmPassword' value={formData.confirmPassword} onChange={handleChange} autoComplete='new-password' />
+        {successMessage && <div className='success-message'>{successMessage}</div>}
+        {errorMessage && <div className='error-message'>{errorMessage}</div>}
+        <button type='submit' disabled={isLoading}>{isLoading ? 'Registering...' : 'Register'}</button>
       </form>
-    </div>
+    </main>
   )
 }
