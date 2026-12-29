@@ -1,3 +1,8 @@
+/* INFO: This file is the layout component for the React app.
+It renders the navigation bar and the outlet component.
+It is called from the App.jsx file.
+*/
+
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { logout } from '../api/auth'

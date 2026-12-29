@@ -1,3 +1,6 @@
+# INFO: This file is the admin interface for the accounts app.
+# It allows the admin to manage the database from the Django admin interface.
+
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 

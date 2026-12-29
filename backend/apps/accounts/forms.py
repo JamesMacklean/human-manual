@@ -1,3 +1,8 @@
+# INFO: This file is the forms for the accounts app.
+# Forms are the input validation for the database.
+# They are used to validate the data before saving it to the database.
+# This file is often called from admin.py.
+
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm, UsernameField
 
 from .models import CustomUser
@@ -11,7 +16,7 @@ class OptionalUsernameField(UsernameField):
 
 
 class CustomUserCreationForm(UserCreationForm):
-    class Meta:
+    class Meta(UserCreationForm.Meta):
         model = CustomUser
         fields = ['email', 'username']
         field_classes = {'username': OptionalUsernameField}
@@ -24,7 +29,7 @@ class CustomUserCreationForm(UserCreationForm):
 
 
 class CustomUserChangeForm(UserChangeForm):
-    class Meta:
+    class Meta(UserChangeForm.Meta):
         model = CustomUser
         fields = '__all__'
         field_classes = {'username': OptionalUsernameField}

@@ -1,3 +1,9 @@
+# INFO: This file is the serializers for the accounts app.
+# Serializers are the translators/bouncers between the database and the API.
+# Incoming JSON from React is converted to Python objects, 
+# Outgoing Python objects are converted to JSON for React.
+# This file is often called from views.py.
+
 from django.contrib.auth import authenticate
 from django.utils import timezone
 from rest_framework import serializers

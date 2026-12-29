@@ -1,3 +1,8 @@
+/* INFO: This file is the register page for the React app.
+It renders the register form and handles the register logic.
+It is called from the App.jsx file.
+*/
+
 import { useState } from 'react'
 import { register } from '../api/auth'
 import { getErrorMessage } from '../utils/errors'

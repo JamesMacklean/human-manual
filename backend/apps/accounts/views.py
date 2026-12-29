@@ -1,3 +1,8 @@
+# INFO: This file is the views for the accounts app.
+# The API actions. The views are the controllers that handle the logic for the API.
+# They receive requests from React, process them, and return responses.
+# After processing, they may call the serializers.py to validate the data.
+
 from rest_framework.generics import GenericAPIView, RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken

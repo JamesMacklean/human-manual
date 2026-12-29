@@ -1,3 +1,8 @@
+/* INFO: This file is the login page for the React app.
+It renders the login form and handles the login logic.
+It is called from the App.jsx file.
+*/
+
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { login } from '../api/auth'

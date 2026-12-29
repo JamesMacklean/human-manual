@@ -1,3 +1,10 @@
+# INFO: This file is the tests for the accounts app.
+# Tests are the unit tests for the API.
+# They are used to test the API endpoints.
+# This file is often called from running python manage.py test accounts.
+
+from typing import Any
+
 from django.contrib.auth import get_user_model
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -14,6 +21,8 @@ REGISTER_PAYLOAD = {
 
 
 class AccountsAPITests(APITestCase):
+    client: Any
+
     def create_user(self, email='user@example.com', password='Test1234', **extra_fields):
         extra_fields.setdefault('first_name', 'Test')
         extra_fields.setdefault('last_name', 'User')

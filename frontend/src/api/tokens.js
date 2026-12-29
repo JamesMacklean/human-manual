@@ -1,3 +1,8 @@
+/* INFO: This file is the token storage for the React app.
+It stores the access and refresh tokens in localStorage.
+It is called from the auth.js file.
+*/
+
 const ACCESS_TOKEN_KEY = 'access_token'
 const REFRESH_TOKEN_KEY = 'refresh_token'
 export const AUTH_CHANGE_EVENT = 'auth-changed'

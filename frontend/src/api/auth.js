@@ -1,10 +1,17 @@
-import apiClient from './client'
+/* INFO: This file is the authentication API for the React app.
+It handles the authentication logic for the app.
+This file is often called from the views.py file in the backend.
+*/
+
+import apiClient, { refreshAccessToken } from './client'
 import {
   clearTokens,
   getAccessToken,
   getRefreshToken,
   setTokens,
 } from './tokens'
+
+export { refreshAccessToken }
 
 function authHeaders() {
   const accessToken = getAccessToken()

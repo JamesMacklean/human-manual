@@ -1,7 +1,12 @@
+/* INFO: This file is the home page for the React app.
+It renders the home page and handles the home logic.
+It is called from the App.jsx file.
+*/
+
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCurrentUser, updateCurrentUser } from '../api/auth'
-import { AUTH_CHANGE_EVENT, getAccessToken } from '../api/tokens'
+import { AUTH_CHANGE_EVENT, hasAuthTokens } from '../api/tokens'
 import { COUNTRIES, getCountryName } from '../data/countries'
 import { getErrorMessage } from '../utils/errors'
 
@@ -50,8 +55,7 @@ export default function Home() {
     const loadAccount = async () => {
       setIsLoading(true)
       try {
-        const accessToken = getAccessToken()
-        if (!accessToken) {
+        if (!hasAuthTokens()) {
           setIsLoggedIn(false)
           setAccount(null)
           setFormData(EMPTY_FORM)

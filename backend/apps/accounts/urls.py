@@ -1,3 +1,6 @@
+# INFO: This file is the URLs for the accounts app.
+# The address book. It maps the API endpoints to the views.py files.
+
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,

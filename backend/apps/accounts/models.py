@@ -1,3 +1,6 @@
+# INFO: This file is the database schema for the accounts app.
+# Django turns these classes into PostgreSQL tables via migrations.
+
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.db import models
