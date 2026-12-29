@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Profile from './pages/Profile'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 
@@ -29,6 +30,14 @@ function App() {
             element={(
               <ProtectedRoute guestOnly>
                 <Register />
+              </ProtectedRoute>
+            )}
+          />
+          <Route
+            path='profile'
+            element={(
+              <ProtectedRoute>
+                <Profile />
               </ProtectedRoute>
             )}
           />

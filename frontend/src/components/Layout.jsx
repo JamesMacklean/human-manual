@@ -1,15 +1,14 @@
 /* INFO: This file is the layout component for the React app.
-It renders the navigation bar and the outlet component.
+It renders the authenticated header when signed in, and the outlet component.
 It is called from the App.jsx file.
 */
 
 import { useEffect, useState } from 'react'
-import { Link, Outlet, useNavigate } from 'react-router-dom'
-import { logout } from '../api/auth'
+import { Outlet } from 'react-router-dom'
 import { AUTH_CHANGE_EVENT, hasAuthTokens } from '../api/tokens'
+import Header from './Header'
 
 export default function Layout() {
-  const navigate = useNavigate()
   const [isLoggedIn, setIsLoggedIn] = useState(hasAuthTokens())
 
   useEffect(() => {
@@ -21,35 +20,9 @@ export default function Layout() {
     return () => window.removeEventListener(AUTH_CHANGE_EVENT, syncAuthState)
   }, [])
 
-  const handleLogout = async () => {
-    await logout()
-    navigate('/')
-  }
-
   return (
-    <div className='app-shell'>
-      <nav className='site-nav'>
-        <Link className='brand' to='/'>Human Manual</Link>
-        <ul>
-          <li>
-            <Link to='/'>Home</Link>
-          </li>
-          {isLoggedIn ? (
-            <li>
-              <button type='button' onClick={handleLogout}>Logout</button>
-            </li>
-          ) : (
-            <>
-              <li>
-                <Link to='/login'>Login</Link>
-              </li>
-              <li>
-                <Link to='/register'>Register</Link>
-              </li>
-            </>
-          )}
-        </ul>
-      </nav>
+    <div className={`app-shell${isLoggedIn ? ' is-authenticated' : ''}`}>
+      {isLoggedIn ? <Header /> : null}
       <Outlet />
     </div>
   )
