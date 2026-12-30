@@ -12,7 +12,7 @@ import {
 } from './tokens'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
-const AUTH_EXEMPT_PATHS = ['/auth/login/', '/auth/register/', '/auth/token/refresh/']
+const AUTH_EXEMPT_PATHS = ['/auth/sign-in/', '/auth/sign-up/', '/auth/token/refresh/']
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -87,7 +87,7 @@ apiClient.interceptors.response.use(
     try {
       const accessToken = await refreshAccessTokenOnce()
       originalRequest.headers.Authorization = `Bearer ${accessToken}`
-      if (requestPath(originalRequest).includes('/auth/logout/')) {
+      if (requestPath(originalRequest).includes('/auth/sign-out/')) {
         const refresh = getRefreshToken()
         originalRequest.data = typeof originalRequest.data === 'string'
           ? JSON.stringify({ refresh })

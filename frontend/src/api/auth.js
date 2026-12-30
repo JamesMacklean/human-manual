@@ -18,8 +18,8 @@ function authHeaders() {
   return accessToken ? { Authorization: `Bearer ${accessToken}` } : {}
 }
 
-export async function login(email, password) {
-  const response = await apiClient.post('/auth/login/', { email, password })
+export async function signIn(email, password) {
+  const response = await apiClient.post('/auth/sign-in/', { email, password })
   setTokens({
     access: response.data.tokens.access,
     refresh: response.data.tokens.refresh,
@@ -27,8 +27,8 @@ export async function login(email, password) {
   return response.data
 }
 
-export async function register({ firstName, lastName, email, password, confirmPassword }) {
-  const response = await apiClient.post('/auth/register/', {
+export async function signUp({ firstName, lastName, email, password, confirmPassword }) {
+  const response = await apiClient.post('/auth/sign-up/', {
     first_name: firstName,
     last_name: lastName,
     email,
@@ -38,12 +38,12 @@ export async function register({ firstName, lastName, email, password, confirmPa
   return response.data
 }
 
-export async function logout() {
+export async function signOut() {
   const refreshToken = getRefreshToken()
   try {
     if (refreshToken) {
       await apiClient.post(
-        '/auth/logout/',
+        '/auth/sign-out/',
         { refresh: refreshToken },
         { headers: authHeaders() },
       )

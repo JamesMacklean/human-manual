@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => ({
     user,
-    isLoggedIn: Boolean(user),
+    isSignedIn: Boolean(user),
     isLoading,
     replaceUser: setUser,
   }), [user, isLoading])

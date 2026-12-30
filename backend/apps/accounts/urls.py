@@ -11,8 +11,8 @@ from .views import *
 urlpatterns = [
     path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-    path('register/', UserRegistrationAPIView.as_view(), name='user_register'),
-    path('login/', UserLoginAPIView.as_view(), name='user_login'),
-    path('logout/', UserLogoutAPIView.as_view(), name='user_logout'),
+    path('sign-up/', UserSignUpAPIView.as_view(), name='user_sign_up'),
+    path('sign-in/', UserSignInAPIView.as_view(), name='user_sign_in'),
+    path('sign-out/', UserSignOutAPIView.as_view(), name='user_sign_out'),
     path('user/', UserProfileAPIView.as_view(), name='user_profile'),
 ]

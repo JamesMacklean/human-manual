@@ -8,11 +8,11 @@ import { useAuth } from '../auth/auth-context'
 import Header from './Header'
 
 export default function Layout() {
-  const { isLoggedIn, isLoading } = useAuth()
+  const { isSignedIn, isLoading } = useAuth()
 
   return (
-    <div className={`app-shell${isLoggedIn ? ' is-authenticated' : ''}`}>
-      {!isLoading && isLoggedIn ? <Header /> : null}
+    <div className={`app-shell${isSignedIn ? ' is-authenticated' : ''}`}>
+      {!isLoading && isSignedIn ? <Header /> : null}
       <Outlet />
     </div>
   )

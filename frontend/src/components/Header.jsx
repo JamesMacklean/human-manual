@@ -5,7 +5,7 @@ It is called from the Layout.jsx file.
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { logout } from '../api/auth'
+import { signOut } from '../api/auth'
 
 export default function Header() {
   const navigate = useNavigate()
@@ -38,10 +38,10 @@ export default function Header() {
     }
   }, [isMenuOpen])
 
-  const handleLogout = async () => {
+  const handleSignOut = async () => {
     setIsMenuOpen(false)
     navigate('/', { replace: true })
-    await logout()
+    await signOut()
   }
 
   return (
@@ -112,8 +112,8 @@ export default function Header() {
             <button type='button' role='menuitem'>
               Settings
             </button>
-            <button type='button' role='menuitem' onClick={handleLogout}>
-              Log out
+            <button type='button' role='menuitem' onClick={handleSignOut}>
+              Sign out
             </button>
           </div>
         </div>

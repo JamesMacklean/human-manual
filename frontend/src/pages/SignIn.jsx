@@ -1,16 +1,14 @@
-/* INFO: This file is the login page for the React app.
-It renders the login form and handles the login logic.
+/* INFO: This file is the sign-in page for the React app.
+It is shown to guests at '/' and renders the sign-in form and handles the sign-in logic.
 It is called from the App.jsx file.
 */
 
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { login } from '../api/auth'
+import { Link } from 'react-router-dom'
+import { signIn } from '../api/auth'
 import { getErrorMessage } from '../utils/errors'
 
-export default function Login() {
-  const navigate = useNavigate()
-
+export default function SignIn() {
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -32,10 +30,9 @@ export default function Login() {
     setIsLoading(true)
 
     try {
-      await login(formData.email, formData.password)
-      setSuccessMessage('Login successful')
+      await signIn(formData.email, formData.password)
+      setSuccessMessage('Sign In successful')
       setErrorMessage('')
-      navigate('/')
     } catch (error) {
       setSuccessMessage('')
       if (error.response && error.response.data) {
@@ -50,7 +47,7 @@ export default function Login() {
 
   return (
     <main className='page'>
-      <h1>Login</h1>
+      <h1>Sign In</h1>
       <form className='stack-form' onSubmit={handleSubmit}>
         <label htmlFor='email'>Email</label>
         <input id='email' type='email' name='email' value={formData.email} onChange={handleChange} autoComplete='email' />
@@ -58,8 +55,11 @@ export default function Login() {
         <input id='password' type='password' name='password' value={formData.password} onChange={handleChange} autoComplete='current-password' />
         {successMessage && <div className='success-message'>{successMessage}</div>}
         {errorMessage && <div className='error-message'>{errorMessage}</div>}
-        <button type='submit' disabled={isLoading}>{isLoading ? 'Logging in...' : 'Login'}</button>
+        <button type='submit' disabled={isLoading}>{isLoading ? 'Signing in...' : 'Sign In'}</button>
       </form>
+      <div className='guest-links'>
+        <p>Don't have an account? <Link to='/sign-up'>Sign Up</Link></p>
+      </div>
     </main>
   )
 }

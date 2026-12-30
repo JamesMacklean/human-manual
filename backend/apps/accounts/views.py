@@ -12,12 +12,12 @@ from rest_framework import status
 from .serializers import (
     AccountSerializer,
     CustomUserSerializer,
-    UserLoginSerializer,
-    UserRegisterSerializer,
+    UserSignInSerializer,
+    UserSignUpSerializer,
 )
 
-class UserRegistrationAPIView(GenericAPIView):
-    serializer_class = UserRegisterSerializer
+class UserSignUpAPIView(GenericAPIView):
+    serializer_class = UserSignUpSerializer
     permission_classes = (AllowAny,)
 
     def post(self, request, *args, **kwargs):
@@ -32,8 +32,8 @@ class UserRegistrationAPIView(GenericAPIView):
         }
         return Response(data, status=status.HTTP_201_CREATED)
 
-class UserLoginAPIView(GenericAPIView):
-    serializer_class = UserLoginSerializer
+class UserSignInAPIView(GenericAPIView):
+    serializer_class = UserSignInSerializer
     permission_classes = (AllowAny,)
 
     def post(self, request, *args, **kwargs):
@@ -49,7 +49,7 @@ class UserLoginAPIView(GenericAPIView):
         }
         return Response(data, status=status.HTTP_200_OK)
 
-class UserLogoutAPIView(GenericAPIView):
+class UserSignOutAPIView(GenericAPIView):
     permission_classes = (IsAuthenticated,)
 
     def post(self, request, *args, **kwargs):

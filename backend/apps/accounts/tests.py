@@ -11,7 +11,7 @@ from rest_framework.test import APITestCase
 
 User = get_user_model()
 
-REGISTER_PAYLOAD = {
+SIGN_UP_PAYLOAD = {
     'email': 'newuser@example.com',
     'first_name': 'James',
     'last_name': 'Macklean',
@@ -28,28 +28,28 @@ class AccountsAPITests(APITestCase):
         extra_fields.setdefault('last_name', 'User')
         return User.objects.create_user(email=email, password=password, **extra_fields)
 
-    def login(self, email='user@example.com', password='Test1234'):
+    def sign_in(self, email='user@example.com', password='Test1234'):
         return self.client.post(
-            '/api/auth/login/',
+            '/api/auth/sign-in/',
             {'email': email, 'password': password},
             format='json',
         )
 
-    def test_register_returns_tokens(self):
-        response = self.client.post('/api/auth/register/', REGISTER_PAYLOAD, format='json')
+    def test_sign_up_returns_tokens(self):
+        response = self.client.post('/api/auth/sign-up/', SIGN_UP_PAYLOAD, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(response.data['email'], REGISTER_PAYLOAD['email'])
-        self.assertEqual(response.data['first_name'], REGISTER_PAYLOAD['first_name'])
-        self.assertEqual(response.data['last_name'], REGISTER_PAYLOAD['last_name'])
+        self.assertEqual(response.data['email'], SIGN_UP_PAYLOAD['email'])
+        self.assertEqual(response.data['first_name'], SIGN_UP_PAYLOAD['first_name'])
+        self.assertEqual(response.data['last_name'], SIGN_UP_PAYLOAD['last_name'])
         self.assertIn('access', response.data['tokens'])
         self.assertIn('refresh', response.data['tokens'])
-        self.assertTrue(User.objects.filter(email=REGISTER_PAYLOAD['email']).exists())
+        self.assertTrue(User.objects.filter(email=SIGN_UP_PAYLOAD['email']).exists())
 
-    def test_login_returns_tokens(self):
+    def test_sign_in_returns_tokens(self):
         self.create_user()
 
-        response = self.login()
+        response = self.sign_in()
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['email'], 'user@example.com')
@@ -58,8 +58,8 @@ class AccountsAPITests(APITestCase):
 
     def test_current_user_requires_access_token(self):
         self.create_user()
-        login_response = self.login()
-        access_token = login_response.data['tokens']['access']
+        sign_in_response = self.sign_in()
+        access_token = sign_in_response.data['tokens']['access']
 
         unauthorized = self.client.get('/api/auth/user/')
         self.assertEqual(unauthorized.status_code, status.HTTP_401_UNAUTHORIZED)
@@ -77,27 +77,27 @@ class AccountsAPITests(APITestCase):
         self.assertIsNone(authorized.data['birthday'])
         self.assertEqual(authorized.data['country'], '')
 
-    def test_logout_requires_bearer_token(self):
+    def test_sign_out_requires_bearer_token(self):
         self.create_user()
-        login_response = self.login()
-        refresh_token = login_response.data['tokens']['refresh']
+        sign_in_response = self.sign_in()
+        refresh_token = sign_in_response.data['tokens']['refresh']
 
         response = self.client.post(
-            '/api/auth/logout/',
+            '/api/auth/sign-out/',
             {'refresh': refresh_token},
             format='json',
         )
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    def test_logout_blacklists_refresh_token(self):
+    def test_sign_out_blacklists_refresh_token(self):
         self.create_user()
-        login_response = self.login()
-        access_token = login_response.data['tokens']['access']
-        refresh_token = login_response.data['tokens']['refresh']
+        sign_in_response = self.sign_in()
+        access_token = sign_in_response.data['tokens']['access']
+        refresh_token = sign_in_response.data['tokens']['refresh']
 
         response = self.client.post(
-            '/api/auth/logout/',
+            '/api/auth/sign-out/',
             {'refresh': refresh_token},
             format='json',
             HTTP_AUTHORIZATION=f'Bearer {access_token}',
@@ -106,15 +106,15 @@ class AccountsAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_205_RESET_CONTENT)
 
     def authenticate(self, email='user@example.com', password='Test1234'):
-        login_response = self.login(email=email, password=password)
+        sign_in_response = self.sign_in(email=email, password=password)
         self.client.credentials(
-            HTTP_AUTHORIZATION=f'Bearer {login_response.data["tokens"]["access"]}'
+            HTTP_AUTHORIZATION=f'Bearer {sign_in_response.data["tokens"]["access"]}'
         )
-        return login_response
+        return sign_in_response
 
-    def test_register_creates_profile(self):
-        self.client.post('/api/auth/register/', REGISTER_PAYLOAD, format='json')
-        user = User.objects.get(email=REGISTER_PAYLOAD['email'])
+    def test_sign_up_creates_profile(self):
+        self.client.post('/api/auth/sign-up/', SIGN_UP_PAYLOAD, format='json')
+        user = User.objects.get(email=SIGN_UP_PAYLOAD['email'])
         self.assertTrue(hasattr(user, 'profile'))
 
     def test_update_account_fields(self):
@@ -212,14 +212,14 @@ class AccountsAPITests(APITestCase):
         other = User.objects.get(email='other@example.com')
         self.assertEqual(other.profile.bio, 'Changed by someone else')
 
-    def test_register_requires_first_and_last_name(self):
+    def test_sign_up_requires_first_and_last_name(self):
         payload = {
             'email': 'nameless@example.com',
             'password': 'Test1234',
             'confirm_password': 'Test1234',
         }
 
-        response = self.client.post('/api/auth/register/', payload, format='json')
+        response = self.client.post('/api/auth/sign-up/', payload, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(User.objects.filter(email='nameless@example.com').exists())

@@ -1,13 +1,14 @@
-/* INFO: This file is the register page for the React app.
-It renders the register form and handles the register logic.
+/* INFO: This file is the sign-up page for the React app.
+It renders the sign-up form and handles the sign-up logic.
 It is called from the App.jsx file.
 */
 
 import { useState } from 'react'
-import { register } from '../api/auth'
+import { Link } from 'react-router-dom'
+import { signUp } from '../api/auth'
 import { getErrorMessage } from '../utils/errors'
 
-export default function Register() {
+export default function SignUp() {
   const [successMessage, setSuccessMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -34,14 +35,14 @@ export default function Register() {
     setIsLoading(true)
 
     try {
-      await register({
+      await signUp({
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
         password: formData.password,
         confirmPassword: formData.confirmPassword,
       })
-      setSuccessMessage('Registration successful')
+      setSuccessMessage('Sign Up successful')
       setErrorMessage('')
     } catch (error) {
       setSuccessMessage('')
@@ -57,7 +58,7 @@ export default function Register() {
 
   return (
     <main className='page'>
-      <h1>Register</h1>
+      <h1>Sign Up</h1>
       <form className='stack-form' onSubmit={handleSubmit}>
         <label htmlFor='firstName'>First Name</label>
         <input id='firstName' name='firstName' value={formData.firstName} onChange={handleChange} autoComplete='given-name' required />
@@ -71,8 +72,11 @@ export default function Register() {
         <input id='confirmPassword' type='password' name='confirmPassword' value={formData.confirmPassword} onChange={handleChange} autoComplete='new-password' />
         {successMessage && <div className='success-message'>{successMessage}</div>}
         {errorMessage && <div className='error-message'>{errorMessage}</div>}
-        <button type='submit' disabled={isLoading}>{isLoading ? 'Registering...' : 'Register'}</button>
+        <button type='submit' disabled={isLoading}>{isLoading ? 'Signing up...' : 'Sign Up'}</button>
       </form>
+      <div className='guest-links'>
+        <p>Already have an account? <Link to='/'>Sign In</Link></p>
+      </div>
     </main>
   )
 }
