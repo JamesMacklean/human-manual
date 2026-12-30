@@ -3,21 +3,19 @@ It checks if the user is logged in and redirects to the login page if not.
 It is called from the Routes component in the App.jsx file.
 */
 
-import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { AUTH_CHANGE_EVENT, hasAuthTokens } from '../api/tokens'
+import { useAuth } from '../auth/auth-context'
 
 export default function ProtectedRoute({ children, guestOnly = false }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(hasAuthTokens())
+  const { isLoggedIn, isLoading } = useAuth()
 
-  useEffect(() => {
-    const syncAuthState = () => {
-      setIsLoggedIn(hasAuthTokens())
-    }
-
-    window.addEventListener(AUTH_CHANGE_EVENT, syncAuthState)
-    return () => window.removeEventListener(AUTH_CHANGE_EVENT, syncAuthState)
-  }, [])
+  if (isLoading) {
+    return (
+      <main className='page'>
+        <p>Loading...</p>
+      </main>
+    )
+  }
 
   if (guestOnly && isLoggedIn) {
     return <Navigate to='/' replace />

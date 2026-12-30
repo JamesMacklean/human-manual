@@ -1,0 +1,120 @@
+.stack-form,
+.account-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stack-form label,
+.account-card dt {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.stack-form input,
+.stack-form textarea,
+.stack-form select,
+.stack-form button,
+.account-card button,
+.button {
+  font: inherit;
+}
+
+.stack-form input,
+.stack-form textarea,
+.stack-form select {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.stack-form textarea {
+  resize: vertical;
+}
+
+.field-hint {
+  margin: -0.15rem 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.account-card dl {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+}
+
+.account-card dt {
+  margin-bottom: 0.2rem;
+}
+
+.account-card dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.stack-form button,
+.account-card button,
+.actions button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-secondary,
+.stack-form .button-secondary,
+.account-card .button-secondary {
+  background: transparent;
+  color: var(--text-h);
+  border-color: var(--border);
+}
+
+.stack-form button:disabled,
+.account-card button:disabled,
+.actions button:disabled,
+.button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+@media (prefers-color-scheme: dark) {
+  .stack-form button,
+  .account-card button,
+  .actions button,
+  .button {
+    color: #16171d;
+  }
+
+  .button-secondary,
+  .stack-form .button-secondary,
+  .account-card .button-secondary {
+    color: var(--text-h);
+  }
+}
+
+@media (max-width: 640px) {
+  .actions,
+  .stack-form button,
+  .account-card button,
+  .button {
+    width: 100%;
+  }
+}

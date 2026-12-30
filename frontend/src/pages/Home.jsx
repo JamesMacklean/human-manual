@@ -3,45 +3,12 @@ It renders the guest landing or the signed-in home page.
 It is called from the App.jsx file.
 */
 
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getCurrentUser } from '../api/auth'
-import { AUTH_CHANGE_EVENT, hasAuthTokens } from '../api/tokens'
-
-function getDisplayName(account) {
-  return account.username || account.first_name
-}
+import { useAuth } from '../auth/auth-context'
+import { getDisplayName } from '../utils/account'
 
 export default function Home() {
-  const [account, setAccount] = useState(null)
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
-
-  useEffect(() => {
-    const loadAccount = async () => {
-      setIsLoading(true)
-      try {
-        if (!hasAuthTokens()) {
-          setIsLoggedIn(false)
-          setAccount(null)
-          return
-        }
-
-        const user = await getCurrentUser()
-        setAccount(user)
-        setIsLoggedIn(true)
-      } catch {
-        setIsLoggedIn(false)
-        setAccount(null)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadAccount()
-    window.addEventListener(AUTH_CHANGE_EVENT, loadAccount)
-    return () => window.removeEventListener(AUTH_CHANGE_EVENT, loadAccount)
-  }, [])
+  const { user, isLoggedIn, isLoading } = useAuth()
 
   if (isLoading) {
     return (
@@ -64,7 +31,7 @@ export default function Home() {
     )
   }
 
-  const displayName = getDisplayName(account)
+  const displayName = getDisplayName(user)
 
   return (
     <main className='page'>

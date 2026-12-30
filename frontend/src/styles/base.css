@@ -1,0 +1,99 @@
+:root {
+  --text: #3f3a45;
+  --text-h: #08060d;
+  --bg: #fff;
+  --border: #e5e4e7;
+  --accent: #5b4b8a;
+  --accent-bg: rgba(91, 75, 138, 0.1);
+  --danger: #b42318;
+  --success: #067647;
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  font: 16px/1.5 var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #d0d5dd;
+    --text-h: #f3f4f6;
+    --bg: #16171d;
+    --border: #2e303a;
+    --accent: #c4b5fd;
+    --accent-bg: rgba(196, 181, 253, 0.15);
+    --danger: #fda29b;
+    --success: #6ce9a6;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+h1,
+h2 {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+h1 {
+  font-size: 2rem;
+  margin: 0 0 0.75rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+.app-shell {
+  width: 100%;
+  min-height: 100svh;
+}
+
+.page {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2rem;
+  text-align: left;
+}
+
+.guest-home {
+  padding-top: 3rem;
+}
+
+.lede {
+  margin-bottom: 1.25rem;
+}
+
+.success-message {
+  color: var(--success);
+  margin-bottom: 0.75rem;
+}
+
+.error-message {
+  color: var(--danger);
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.6rem;
+  }
+}

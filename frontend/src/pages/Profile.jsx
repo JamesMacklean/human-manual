@@ -3,10 +3,11 @@ It renders the private account view and handles account editing.
 It is called from the App.jsx file.
 */
 
-import { useEffect, useState } from 'react'
-import { getCurrentUser, updateCurrentUser } from '../api/auth'
-import { AUTH_CHANGE_EVENT, hasAuthTokens } from '../api/tokens'
+import { useState } from 'react'
+import { updateCurrentUser } from '../api/auth'
+import { useAuth } from '../auth/auth-context'
 import { COUNTRIES, getCountryName } from '../data/countries'
+import { getDisplayName } from '../utils/account'
 import { getErrorMessage } from '../utils/errors'
 
 const EMPTY_FORM = {
@@ -29,10 +30,6 @@ function accountToForm(account) {
   }
 }
 
-function getDisplayName(account) {
-  return account.username || account.first_name
-}
-
 function formatBirthday(value) {
   if (!value) {
     return 'Not set'
@@ -41,60 +38,29 @@ function formatBirthday(value) {
 }
 
 export default function Profile() {
-  const [account, setAccount] = useState(null)
-  const [formData, setFormData] = useState(EMPTY_FORM)
+  const { user, replaceUser } = useAuth()
+  const [draft, setDraft] = useState(EMPTY_FORM)
   const [isEditing, setIsEditing] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
-
-  useEffect(() => {
-    const loadAccount = async () => {
-      setIsLoading(true)
-      try {
-        if (!hasAuthTokens()) {
-          setAccount(null)
-          setFormData(EMPTY_FORM)
-          setIsEditing(false)
-          return
-        }
-
-        const user = await getCurrentUser()
-        setAccount(user)
-        setFormData(accountToForm(user))
-        setErrorMessage('')
-      } catch {
-        setAccount(null)
-        setFormData(EMPTY_FORM)
-        setIsEditing(false)
-        setErrorMessage('Unable to load account')
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadAccount()
-    window.addEventListener(AUTH_CHANGE_EVENT, loadAccount)
-    return () => window.removeEventListener(AUTH_CHANGE_EVENT, loadAccount)
-  }, [])
+  const formData = isEditing ? draft : (user ? accountToForm(user) : EMPTY_FORM)
 
   const handleChange = (event) => {
-    setFormData({
-      ...formData,
+    setDraft({
+      ...draft,
       [event.target.name]: event.target.value,
     })
   }
 
   const handleEdit = () => {
-    setFormData(accountToForm(account))
+    setDraft(accountToForm(user))
     setIsEditing(true)
     setSuccessMessage('')
     setErrorMessage('')
   }
 
   const handleCancel = () => {
-    setFormData(accountToForm(account))
     setIsEditing(false)
     setErrorMessage('')
   }
@@ -113,8 +79,7 @@ export default function Profile() {
         birthday: formData.birthday || null,
         country: formData.country,
       })
-      setAccount(updated)
-      setFormData(accountToForm(updated))
+      replaceUser(updated)
       setIsEditing(false)
       setSuccessMessage('Account saved')
       setErrorMessage('')
@@ -130,24 +95,16 @@ export default function Profile() {
     }
   }
 
-  if (isLoading) {
-    return (
-      <main className='page'>
-        <p>Loading account...</p>
-      </main>
-    )
-  }
-
-  if (!account) {
+  if (!user) {
     return (
       <main className='page'>
         <h1>Profile</h1>
-        <p className='error-message'>{errorMessage || 'Unable to load account'}</p>
+        <p className='error-message'>Unable to load account</p>
       </main>
     )
   }
 
-  const displayName = getDisplayName(account)
+  const displayName = getDisplayName(user)
 
   return (
     <main className='page'>
@@ -241,27 +198,27 @@ export default function Profile() {
           <dl>
             <div>
               <dt>Username</dt>
-              <dd>{account.username || 'Not set'}</dd>
+              <dd>{user.username || 'Not set'}</dd>
             </div>
             <div>
               <dt>First Name</dt>
-              <dd>{account.first_name || 'Not set'}</dd>
+              <dd>{user.first_name || 'Not set'}</dd>
             </div>
             <div>
               <dt>Last Name</dt>
-              <dd>{account.last_name || 'Not set'}</dd>
+              <dd>{user.last_name || 'Not set'}</dd>
             </div>
             <div>
               <dt>Bio</dt>
-              <dd>{account.bio || 'Not set'}</dd>
+              <dd>{user.bio || 'Not set'}</dd>
             </div>
             <div>
               <dt>Birthday</dt>
-              <dd>{formatBirthday(account.birthday)}</dd>
+              <dd>{formatBirthday(user.birthday)}</dd>
             </div>
             <div>
               <dt>Country</dt>
-              <dd>{account.country ? getCountryName(account.country) : 'Not set'}</dd>
+              <dd>{user.country ? getCountryName(user.country) : 'Not set'}</dd>
             </div>
           </dl>
           <button type='button' onClick={handleEdit}>Edit account</button>

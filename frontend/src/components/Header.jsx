@@ -40,8 +40,8 @@ export default function Header() {
 
   const handleLogout = async () => {
     setIsMenuOpen(false)
+    navigate('/', { replace: true })
     await logout()
-    navigate('/')
   }
 
   return (
